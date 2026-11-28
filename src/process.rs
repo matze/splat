@@ -1,7 +1,7 @@
 use crate::config;
 use crate::Item;
 use anyhow::{anyhow, Context, Result};
-use image::{imageops, ImageEncoder, ImageReader};
+use image::{imageops, DynamicImage, ImageEncoder, ImageReader};
 use std::fs::{copy, create_dir_all, File};
 use std::path::Path;
 use std::sync::mpsc::Sender;
@@ -12,12 +12,13 @@ pub struct Process<'a> {
     pub sender: Sender<Result<()>>,
 }
 
-fn resize(source: &Path, dest: &Path, width: u32, height: u32) -> Result<()> {
-    let image = ImageReader::open(source)?
+fn open_image(source: &Path) -> Result<DynamicImage> {
+    Ok(ImageReader::open(source)?
         .decode()
-        .context(format!("{:?} does not seem to be a valid image", source))?;
-    let resized = image.resize_to_fill(width, height, imageops::FilterType::Lanczos3);
+        .context(format!("{:?} does not seem to be a valid image", source))?)
+}
 
+fn save_image(image: &DynamicImage, dest: &Path) -> Result<()> {
     if dest
         .extension()
         .is_some_and(|extension| extension == "avif")
@@ -25,16 +26,30 @@ fn resize(source: &Path, dest: &Path, width: u32, height: u32) -> Result<()> {
         let file = File::create(dest)?;
         let encoder = image::codecs::avif::AvifEncoder::new_with_speed_quality(file, 8, 80);
         encoder.write_image(
-            resized.as_bytes(),
-            resized.width(),
-            resized.height(),
-            resized.color().into(),
+            image.as_bytes(),
+            image.width(),
+            image.height(),
+            image.color().into(),
         )?;
     } else {
-        resized.save(dest)?;
+        image.save(dest)?;
     }
 
     Ok(())
+}
+
+fn resize_cover(source: &Path, dest: &Path, width: u32, height: u32) -> Result<()> {
+    let image = open_image(source)?;
+    let resized = image.resize_to_fill(width, height, imageops::FilterType::Lanczos3);
+    save_image(&resized, dest)
+}
+
+fn resize_thumbnail(source: &Path, dest: &Path, width: u32) -> Result<()> {
+    let image = open_image(source)?;
+    let height = ((u64::from(width) * u64::from(image.height()) + u64::from(image.width()) / 2)
+        / u64::from(image.width())) as u32;
+    let resized = image.resize_exact(width, height.max(1), imageops::FilterType::Lanczos3);
+    save_image(&resized, dest)
 }
 
 pub fn is_older(first: &Path, second: &Path) -> Result<bool> {
@@ -48,7 +63,7 @@ fn generate_thumbnail(p: &Process) -> Result<()> {
         .into_iter()
         .chain(p.item.avif_thumbnail_variants(p.config));
 
-    for (width, height, thumbnail) in variants {
+    for (width, _, thumbnail) in variants {
         if let Some(dir) = thumbnail.parent() {
             if !dir.exists() {
                 create_dir_all(dir)?;
@@ -56,7 +71,7 @@ fn generate_thumbnail(p: &Process) -> Result<()> {
         }
 
         if !thumbnail.exists() || is_older(&thumbnail, &p.item.from)? {
-            resize(&p.item.from, &thumbnail, width, height)?;
+            resize_thumbnail(&p.item.from, &thumbnail, width)?;
         }
     }
 
@@ -71,7 +86,7 @@ fn wrapped_process(p: &Process) -> Result<()> {
     }
 
     match &p.config.toml.resize {
-        Some(target) => resize(&p.item.from, &p.item.to, target.width, target.height),
+        Some(target) => resize_cover(&p.item.from, &p.item.to, target.width, target.height),
         None => copy(&p.item.from, &p.item.to)
             .context(format!("Copying {:?} => {:?}", p.item.from, p.item.to))
             .map(|_| ()),

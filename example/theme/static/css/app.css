@@ -145,6 +145,10 @@ a {
   gap: var(--gap);
 }
 
+.gallery {
+  align-items: start;
+}
+
 @media (min-width: 60.0625rem) {
   .collections,
   .gallery {
@@ -175,11 +179,18 @@ a {
 .collection img,
 .photo img {
   width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
   transition:
     filter 220ms ease,
     transform 350ms ease;
+}
+
+.collection img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.photo img {
+  height: auto;
 }
 
 .collection::after {

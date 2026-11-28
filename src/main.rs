@@ -977,6 +977,19 @@ mod tests {
     }
 
     #[test]
+    fn preserves_thumbnail_aspect_ratio() -> Result<()> {
+        let f = setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        let portrait = image::RgbImage::from_pixel(600, 900, image::Rgb([120, 120, 120]));
+        portrait.save(f.config.toml.input.join("portrait.jpg"))?;
+
+        build(&f.config)?;
+
+        let thumbnail = f.config.toml.output.join("thumbnails/portrait.jpg");
+        assert_eq!(image::image_dimensions(thumbnail)?, (300, 450));
+        Ok(())
+    }
+
+    #[test]
     fn writes_site_metadata() -> Result<()> {
         let mut f =
             setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
