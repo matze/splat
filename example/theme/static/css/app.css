@@ -140,16 +140,22 @@ a {
 /* Collections and photos */
 .collections,
 .gallery {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
+}
+
+@media (min-width: 60.0625rem) {
+  .collections,
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .collection,
 .photo {
   display: block;
-  flex: 0 1 28rem;
-  width: min(100%, 28rem);
+  width: 100%;
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--surface);
@@ -214,15 +220,6 @@ a {
   .photo:focus-visible img {
     filter: brightness(1);
     transform: scale(1.015);
-  }
-}
-
-/* Fill the row once cards wrap to one per line */
-@media (max-width: 60rem) {
-  .collection,
-  .photo {
-    flex-basis: 100%;
-    width: 100%;
   }
 }
 
