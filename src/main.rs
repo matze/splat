@@ -770,6 +770,23 @@ mod tests {
     }
 
     #[test]
+    fn prioritizes_first_two_images() -> Result<()> {
+        let f = setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+
+        for name in ["1.jpg", "2.jpg", "3.jpg"] {
+            copy("data/test.jpg", f.config.toml.input.join(name))?;
+        }
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert_eq!(html.matches("loading=\"eager\"").count(), 2);
+        assert_eq!(html.matches("fetchpriority=\"high\"").count(), 2);
+        assert!(html.contains("loading=\"lazy\""));
+        Ok(())
+    }
+
+    #[test]
     fn breadcrumb_links() -> Result<()> {
         let breadcrumbs = [
             String::from("foo"),
