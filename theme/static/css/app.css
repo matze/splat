@@ -63,7 +63,7 @@ a {
 .breadcrumbs {
   margin-block: 2rem;
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.1;
   text-transform: uppercase;
@@ -163,7 +163,7 @@ a {
   z-index: 2;
   overflow: hidden;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
