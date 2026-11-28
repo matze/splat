@@ -59,6 +59,8 @@ struct Image {
     path: String,
     /// URL-encoded path to the thumbnail.
     thumbnail: String,
+    /// Responsive thumbnail candidates.
+    srcset: String,
     /// Width of the image.
     width: u32,
     /// Height of the image.
@@ -72,6 +74,8 @@ struct Child<'a> {
     path: String,
     /// URL-encoded collection thumbnail.
     thumbnail: String,
+    /// Responsive thumbnail candidates.
+    srcset: String,
     /// Title of the collection.
     title: &'a str,
 }
@@ -124,6 +128,30 @@ fn encode_path(path: &Path) -> String {
         .join("/")
 }
 
+fn thumbnail_srcset(base: &Path, config: &Config) -> String {
+    let parent = base.parent().unwrap_or_else(|| Path::new(""));
+    let filename = base
+        .file_name()
+        .unwrap_or_else(|| Path::new("").as_os_str());
+
+    config
+        .toml
+        .thumbnail
+        .dimensions()
+        .into_iter()
+        .map(|(width, _)| {
+            let path = if width == config.toml.thumbnail.width {
+                base.to_path_buf()
+            } else {
+                parent.join(width.to_string()).join(filename)
+            };
+
+            format!("{} {}w", encode_path(&path), width)
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// Compute breadcrumb links from a list of strings.
 fn breadcrumbs_to_links(breadcrumbs: &[String]) -> Vec<Link<'_>> {
     let mut path = String::from(".");
@@ -156,7 +184,7 @@ fn output_path_to_root(output: &Path) -> PathBuf {
 }
 
 impl Image {
-    fn new(item: &Item) -> Result<Self> {
+    fn new(item: &Item, config: &Config) -> Result<Self> {
         let (width, height) = image::image_dimensions(&item.to)?;
 
         let path = item
@@ -173,6 +201,7 @@ impl Image {
         );
 
         Ok(Self {
+            srcset: thumbnail_srcset(&thumbnail, config),
             thumbnail: encode_path(&thumbnail),
             path: encode_path_segment(path),
             width,
@@ -199,19 +228,41 @@ impl Item {
         })
     }
 
-    fn needs_update(&self) -> bool {
-        !self.to.exists()
-            || is_older(&self.to, &self.from).unwrap_or_default()
-            || !self.thumbnail.exists()
+    fn thumbnail_variants(&self, config: &Config) -> Vec<(u32, u32, PathBuf)> {
+        let parent = self.thumbnail.parent().unwrap_or_else(|| Path::new(""));
+        let filename = self.thumbnail.file_name().unwrap_or_default();
+
+        config
+            .toml
+            .thumbnail
+            .dimensions()
+            .into_iter()
+            .map(|(width, height)| {
+                let path = if width == config.toml.thumbnail.width {
+                    self.thumbnail.clone()
+                } else {
+                    parent.join(width.to_string()).join(filename)
+                };
+
+                (width, height, path)
+            })
+            .collect()
     }
 
-    fn thumbnail_outdated(&self) -> Result<bool> {
-        is_older(&self.thumbnail, &self.from)
+    fn needs_update(&self, config: &Config) -> bool {
+        !self.to.exists()
+            || is_older(&self.to, &self.from).unwrap_or_default()
+            || self
+                .thumbnail_variants(config)
+                .iter()
+                .any(|(_, _, thumbnail)| {
+                    !thumbnail.exists() || is_older(thumbnail, &self.from).unwrap_or(true)
+                })
     }
 }
 
 impl<'a> Child<'a> {
-    fn from(collection: &'a Collection) -> Result<Self> {
+    fn from(collection: &'a Collection, config: &Config) -> Result<Self> {
         let path = collection
             .path
             .parent()
@@ -238,6 +289,7 @@ impl<'a> Child<'a> {
             .to_string();
 
         Ok(Self {
+            srcset: thumbnail_srcset(&thumbnail, config),
             thumbnail: encode_path(&thumbnail),
             path: encode_path_segment(&subdir),
             title: &collection.metadata.title,
@@ -336,7 +388,7 @@ fn build(config: &Config) -> Result<()> {
     let items = collection
         .items()
         .into_iter()
-        .filter(|item| item.needs_update())
+        .filter(|item| item.needs_update(config))
         .collect::<Vec<_>>();
 
     let num_items = items.len();
@@ -424,7 +476,7 @@ fn write_html(
     let mut images = collection
         .items
         .iter()
-        .map(Image::new)
+        .map(|item| Image::new(item, config))
         .collect::<Result<Vec<_>, _>>()?;
 
     images.sort_by(|a, b| a.thumbnail.cmp(&b.thumbnail));
@@ -432,7 +484,7 @@ fn write_html(
     let mut children = collection
         .collections
         .iter()
-        .map(Child::from)
+        .map(|collection| Child::from(collection, config))
         .collect::<Result<Vec<_>, _>>()?;
 
     children.sort_by(|a, b| b.title.cmp(a.title));
@@ -568,6 +620,7 @@ mod tests {
             thumbnail: config::Thumbnail {
                 width: 300,
                 height: 200,
+                widths: Vec::new(),
             },
             resize: resize.and_then(|r| {
                 Some(config::Resize {
@@ -766,6 +819,27 @@ mod tests {
         assert!(html.contains("href=\"test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("src=\"thumbnails/test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("<em>markdown</em>"));
+        Ok(())
+    }
+
+    #[test]
+    fn writes_thumbnail_variants_and_srcset() -> Result<()> {
+        let mut f =
+            setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        f.config.toml.thumbnail.widths = vec![300, 600];
+        copy("data/test.jpg", f.config.toml.input.join("test.jpg"))?;
+
+        build(&f.config)?;
+
+        let base = f.config.toml.output.join("thumbnails/test.jpg");
+        let large = f.config.toml.output.join("thumbnails/600/test.jpg");
+
+        assert_eq!(image::image_dimensions(base)?, (300, 200));
+        assert_eq!(image::image_dimensions(large)?, (600, 400));
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert!(html.contains("thumbnails/test.jpg 300w"));
+        assert!(html.contains("thumbnails/600/test.jpg 600w"));
         Ok(())
     }
 

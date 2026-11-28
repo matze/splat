@@ -25,21 +25,16 @@ pub fn is_older(first: &Path, second: &Path) -> Result<bool> {
 }
 
 fn generate_thumbnail(p: &Process) -> Result<()> {
-    let thumb_dir = p.item.thumbnail.parent();
-
-    if let Some(dir) = thumb_dir {
-        if !dir.exists() {
-            create_dir_all(dir)?;
+    for (width, height, thumbnail) in p.item.thumbnail_variants(p.config) {
+        if let Some(dir) = thumbnail.parent() {
+            if !dir.exists() {
+                create_dir_all(dir)?;
+            }
         }
-    }
 
-    if !p.item.thumbnail.exists() || p.item.thumbnail_outdated()? {
-        resize(
-            &p.item.from,
-            &p.item.thumbnail,
-            p.config.toml.thumbnail.width,
-            p.config.toml.thumbnail.height,
-        )?;
+        if !thumbnail.exists() || is_older(&thumbnail, &p.item.from)? {
+            resize(&p.item.from, &thumbnail, width, height)?;
+        }
     }
 
     Ok(())

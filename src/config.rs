@@ -12,6 +12,42 @@ pub static TOML_FILENAME: &str = "splat.toml";
 pub struct Thumbnail {
     pub width: u32,
     pub height: u32,
+    #[serde(default)]
+    pub widths: Vec<u32>,
+}
+
+impl Thumbnail {
+    /// Return the configured widths scaled to the thumbnail aspect ratio.
+    pub fn dimensions(&self) -> Vec<(u32, u32)> {
+        let mut widths = if self.widths.is_empty() {
+            vec![self.width]
+        } else {
+            self.widths.clone()
+        };
+
+        widths.retain(|width| *width > 0);
+
+        if !widths.contains(&self.width) {
+            widths.push(self.width);
+        }
+
+        widths.sort_unstable();
+        widths.dedup();
+
+        widths
+            .into_iter()
+            .map(|width| {
+                let height = if width == self.width || self.width == 0 {
+                    self.height
+                } else {
+                    ((u64::from(width) * u64::from(self.height) + u64::from(self.width) / 2)
+                        / u64::from(self.width)) as u32
+                };
+
+                (width, height)
+            })
+            .collect()
+    }
 }
 
 #[derive(Serialize, Deserialize)]
