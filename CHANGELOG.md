@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed
+
+- Replace the Tailwind CSS based example theme with dependency-free custom CSS.
+
+### Fixed
+
+- `splat new` now writes the theme template, so the generated gallery is ready
+  to build.
+
 ## 1.1.0
 
 **2026-01-19**

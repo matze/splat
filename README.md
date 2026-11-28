@@ -15,7 +15,7 @@ a source directory of image files. It is a spiritual cousin of
 
 - Generates static galleries for no-nonsense hosting.
 - Easy installation and simple usage.
-- Clean and beautiful Tailwind CSS based builtin theme.
+- Clean and beautiful builtin theme with no asset build step.
 
 
 ## Installation
@@ -41,9 +41,9 @@ liking, especially adapt the `input` and `output` paths. `output` will be
 created if it does not exist. Then run `splat build` to generate the static
 output.
 
-> [!IMPORTANT]
-> The example theme relies on the Tailwind CSS v4.0 compiler. Make sure to
-> install it if you want to use the theme.
+The theme is plain HTML and CSS. `splat new` writes the template and stylesheet
+into `theme/`, so the generated gallery builds without an extra asset toolchain.
+Customize `theme/static/css/app.css` to change its appearance.
 
 You can adjust the chosen collection thumbnail and title (which defaults to the
 directory name) as well as add a description by adding an `index.md` file. The

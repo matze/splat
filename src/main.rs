@@ -454,8 +454,13 @@ fn run_new() -> Result<()> {
     write(config::TOML_FILENAME, include_str!("../example/splat.toml"))?;
 
     write(
-        "theme/input.css",
-        include_str!("../example/theme/input.css"),
+        "theme/templates/index.html",
+        include_str!("../example/theme/templates/index.html"),
+    )?;
+
+    write(
+        "theme/static/css/app.css",
+        include_str!("../example/theme/static/css/app.css"),
     )?;
 
     write(

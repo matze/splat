@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#27272a">
   <title>{{ collection.title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
   <link rel="stylesheet" href="{{ theme_url }}/css/app.css">
   <link rel="stylesheet" href="{{ theme_url }}/css/photoswipe.css">
-  <style>
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed&display=swap');
-  </style>
   <script type="module">
     import PhotoSwipeLightbox from "{{ theme_url }}/js/photoswipe-lightbox.esm.min.js";
     import PhotoSwipe from "{{ theme_url }}/js/photoswipe.esm.min.js";
@@ -43,47 +44,39 @@
     lightbox.init();
   </script>
 </head>
-<body class="bg-zinc-800 text-white font-display">
-  <main class="container mx-auto my-4">
-    <!-- Navigation -->
-    <div class="flex flex-row space-x-3 font-bold uppercase text-3xl text-zinc-100 my-8">
-      {% for breadcrumb in collection.breadcrumbs %}
-      <div><a class="no-underline hover:underline underline-offset-4 decoration-2 transition-all" href="{{ breadcrumb.path }}">{{ breadcrumb.title }}</a></div>
-      {% if not loop.last %}<div>›</div>{% endif %}
-      {% endfor %}
-    </div>
+<body>
+  <main class="page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {% for breadcrumb in collection.breadcrumbs %}
+        <li><a href="{{ breadcrumb.path }}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.title }}</a></li>
+        {% endfor %}
+      </ol>
+    </nav>
 
     {% if collection.children %}
-    <!-- Display collections -->
-    <div class="flex flex-wrap gap-4">
+    <section class="collections" aria-label="Collections">
       {% for child in collection.children %}
-      <div class="relative">
-        <a href="{{ child.path }}">
-        <div class="brightness-50 hover:brightness-100 transition-all">
-          <img class="rounded-lg" src="{{ child.thumbnail }}" />
-        </div>
-        <div class="absolute bottom-0 inset-x-0 m-2 text-xl font-bold">{{ child.title }}</div>
-        </a>
-      </div>
+      <a class="collection" href="{{ child.path }}">
+        <img src="{{ child.thumbnail }}" alt="" loading="lazy" decoding="async">
+        <span class="collection__title">{{ child.title }}</span>
+      </a>
       {% endfor %}
-    </div>
+    </section>
     {% endif %}
 
     {% if collection.images %}
-    <!-- Display photos -->
-    <div class="flex flex-wrap gap-4" id="gallery">
+    <section class="gallery" id="gallery" aria-label="Photos">
       {% for image in collection.images %}
-      <div class="brightness-75 hover:brightness-100 transition-all">
-        <a href="{{ image.path }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" target="_blank">
-          <img class="rounded-lg" src="{{ image.thumbnail }}" />
-        </a>
-      </div>
+      <a class="photo" href="{{ image.path }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" target="_blank" rel="noopener">
+        <img src="{{ image.thumbnail }}" alt="{{ image.path }}" loading="lazy" decoding="async">
+      </a>
       {% endfor %}
-    </div>
+    </section>
     {% endif %}
 
     {% if collection.description %}
-    <div class="text-xl my-16">
+    <div class="description">
     {{ collection.description }}
     </div>
     {% endif %}
