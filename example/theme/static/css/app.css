@@ -65,6 +65,11 @@ a {
   border-radius: 2px;
 }
 
+.pswp__button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .page {
   width: min(100% - 2rem, var(--content-width));
   margin-inline: auto;
