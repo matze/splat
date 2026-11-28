@@ -8,3 +8,4 @@ path = "theme"
 width = 450
 height = 300
 widths = [450, 900, 1350]
+avif = true

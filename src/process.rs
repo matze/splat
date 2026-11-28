@@ -1,8 +1,8 @@
 use crate::config;
 use crate::Item;
 use anyhow::{anyhow, Context, Result};
-use image::{imageops, ImageReader};
-use std::fs::{copy, create_dir_all};
+use image::{imageops, ImageEncoder, ImageReader};
+use std::fs::{copy, create_dir_all, File};
 use std::path::Path;
 use std::sync::mpsc::Sender;
 
@@ -17,7 +17,24 @@ fn resize(source: &Path, dest: &Path, width: u32, height: u32) -> Result<()> {
         .decode()
         .context(format!("{:?} does not seem to be a valid image", source))?;
     let resized = image.resize_to_fill(width, height, imageops::FilterType::Lanczos3);
-    Ok(resized.save(dest)?)
+
+    if dest
+        .extension()
+        .is_some_and(|extension| extension == "avif")
+    {
+        let file = File::create(dest)?;
+        let encoder = image::codecs::avif::AvifEncoder::new_with_speed_quality(file, 8, 80);
+        encoder.write_image(
+            resized.as_bytes(),
+            resized.width(),
+            resized.height(),
+            resized.color().into(),
+        )?;
+    } else {
+        resized.save(dest)?;
+    }
+
+    Ok(())
 }
 
 pub fn is_older(first: &Path, second: &Path) -> Result<bool> {
@@ -25,7 +42,13 @@ pub fn is_older(first: &Path, second: &Path) -> Result<bool> {
 }
 
 fn generate_thumbnail(p: &Process) -> Result<()> {
-    for (width, height, thumbnail) in p.item.thumbnail_variants(p.config) {
+    let variants = p
+        .item
+        .thumbnail_variants(p.config)
+        .into_iter()
+        .chain(p.item.avif_thumbnail_variants(p.config));
+
+    for (width, height, thumbnail) in variants {
         if let Some(dir) = thumbnail.parent() {
             if !dir.exists() {
                 create_dir_all(dir)?;

@@ -58,7 +58,12 @@
     <section class="collections" aria-label="Collections">
       {% for child in collection.children %}
       <a class="collection" href="{{ child.path | safe }}">
-        <img src="{{ child.thumbnail | safe }}" srcset="{{ child.srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem" alt="" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+        <picture>
+          {% if child.avif_srcset %}
+          <source type="image/avif" srcset="{{ child.avif_srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem">
+          {% endif %}
+          <img src="{{ child.thumbnail | safe }}" srcset="{{ child.srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem" alt="" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+        </picture>
         <span class="collection__title">{{ child.title }}</span>
       </a>
       {% endfor %}
@@ -69,7 +74,12 @@
     <section class="gallery" id="gallery" aria-label="Photos">
       {% for image in collection.images %}
       <a class="photo" href="{{ image.path | safe }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" target="_blank" rel="noopener">
-        <img src="{{ image.thumbnail | safe }}" srcset="{{ image.srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem" alt="{{ image.path }}" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+        <picture>
+          {% if image.avif_srcset %}
+          <source type="image/avif" srcset="{{ image.avif_srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem">
+          {% endif %}
+          <img src="{{ image.thumbnail | safe }}" srcset="{{ image.srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem" alt="{{ image.path }}" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+        </picture>
       </a>
       {% endfor %}
     </section>

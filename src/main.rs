@@ -61,6 +61,8 @@ struct Image {
     thumbnail: String,
     /// Responsive thumbnail candidates.
     srcset: String,
+    /// Responsive AVIF thumbnail candidates.
+    avif_srcset: String,
     /// Width of the image.
     width: u32,
     /// Height of the image.
@@ -76,6 +78,8 @@ struct Child<'a> {
     thumbnail: String,
     /// Responsive thumbnail candidates.
     srcset: String,
+    /// Responsive AVIF thumbnail candidates.
+    avif_srcset: String,
     /// Title of the collection.
     title: &'a str,
 }
@@ -128,7 +132,11 @@ fn encode_path(path: &Path) -> String {
         .join("/")
 }
 
-fn thumbnail_srcset(base: &Path, config: &Config) -> String {
+fn thumbnail_srcset_with_format(base: &Path, config: &Config, avif: bool) -> String {
+    if avif && !config.toml.thumbnail.avif {
+        return String::new();
+    }
+
     let parent = base.parent().unwrap_or_else(|| Path::new(""));
     let filename = base
         .file_name()
@@ -146,10 +154,24 @@ fn thumbnail_srcset(base: &Path, config: &Config) -> String {
                 parent.join(width.to_string()).join(filename)
             };
 
+            let path = if avif {
+                path.with_extension("avif")
+            } else {
+                path
+            };
+
             format!("{} {}w", encode_path(&path), width)
         })
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+fn thumbnail_srcset(base: &Path, config: &Config) -> String {
+    thumbnail_srcset_with_format(base, config, false)
+}
+
+fn thumbnail_avif_srcset(base: &Path, config: &Config) -> String {
+    thumbnail_srcset_with_format(base, config, true)
 }
 
 /// Compute breadcrumb links from a list of strings.
@@ -202,6 +224,7 @@ impl Image {
 
         Ok(Self {
             srcset: thumbnail_srcset(&thumbnail, config),
+            avif_srcset: thumbnail_avif_srcset(&thumbnail, config),
             thumbnail: encode_path(&thumbnail),
             path: encode_path_segment(path),
             width,
@@ -249,12 +272,26 @@ impl Item {
             .collect()
     }
 
+    fn avif_thumbnail_variants(&self, config: &Config) -> Vec<(u32, u32, PathBuf)> {
+        if !config.toml.thumbnail.avif {
+            return Vec::new();
+        }
+
+        self.thumbnail_variants(config)
+            .into_iter()
+            .map(|(width, height, thumbnail)| (width, height, thumbnail.with_extension("avif")))
+            .collect()
+    }
+
     fn needs_update(&self, config: &Config) -> bool {
+        let variants = self.thumbnail_variants(config);
+        let avif_variants = self.avif_thumbnail_variants(config);
+
         !self.to.exists()
             || is_older(&self.to, &self.from).unwrap_or_default()
-            || self
-                .thumbnail_variants(config)
+            || variants
                 .iter()
+                .chain(avif_variants.iter())
                 .any(|(_, _, thumbnail)| {
                     !thumbnail.exists() || is_older(thumbnail, &self.from).unwrap_or(true)
                 })
@@ -290,6 +327,7 @@ impl<'a> Child<'a> {
 
         Ok(Self {
             srcset: thumbnail_srcset(&thumbnail, config),
+            avif_srcset: thumbnail_avif_srcset(&thumbnail, config),
             thumbnail: encode_path(&thumbnail),
             path: encode_path_segment(&subdir),
             title: &collection.metadata.title,
@@ -621,6 +659,7 @@ mod tests {
                 width: 300,
                 height: 200,
                 widths: Vec::new(),
+                avif: false,
             },
             resize: resize.and_then(|r| {
                 Some(config::Resize {
@@ -827,19 +866,27 @@ mod tests {
         let mut f =
             setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
         f.config.toml.thumbnail.widths = vec![300, 600];
+        f.config.toml.thumbnail.avif = true;
         copy("data/test.jpg", f.config.toml.input.join("test.jpg"))?;
 
         build(&f.config)?;
 
         let base = f.config.toml.output.join("thumbnails/test.jpg");
         let large = f.config.toml.output.join("thumbnails/600/test.jpg");
+        let avif = f.config.toml.output.join("thumbnails/test.avif");
+        let large_avif = f.config.toml.output.join("thumbnails/600/test.avif");
 
         assert_eq!(image::image_dimensions(base)?, (300, 200));
         assert_eq!(image::image_dimensions(large)?, (600, 400));
+        assert!(std::fs::metadata(avif)?.len() > 0);
+        assert!(std::fs::metadata(large_avif)?.len() > 0);
 
         let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
         assert!(html.contains("thumbnails/test.jpg 300w"));
         assert!(html.contains("thumbnails/600/test.jpg 600w"));
+        assert!(html.contains("type=\"image/avif\""));
+        assert!(html.contains("thumbnails/test.avif 300w"));
+        assert!(html.contains("thumbnails/600/test.avif 600w"));
         Ok(())
     }
 

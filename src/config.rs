@@ -14,6 +14,8 @@ pub struct Thumbnail {
     pub height: u32,
     #[serde(default)]
     pub widths: Vec<u32>,
+    #[serde(default)]
+    pub avif: bool,
 }
 
 impl Thumbnail {

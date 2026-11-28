@@ -127,6 +127,11 @@ a {
   isolation: isolate;
 }
 
+.collection picture,
+.photo picture {
+  display: block;
+}
+
 .collection img,
 .photo img {
   width: 100%;
