@@ -613,7 +613,11 @@ fn write_html(
         .map(|item| Image::new(item, config))
         .collect::<Result<Vec<_>, _>>()?;
 
-    images.sort_by(|a, b| a.thumbnail.cmp(&b.thumbnail));
+    images.sort_by(|a, b| {
+        b.date
+            .cmp(&a.date)
+            .then_with(|| a.thumbnail.cmp(&b.thumbnail))
+    });
 
     let mut children = collection
         .collections
@@ -1062,6 +1066,25 @@ mod tests {
         assert!(child_html.contains(
             "property=\"og:image\" content=\"https://example.com/child/thumbnails/child.jpg\""
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn sorts_images_by_capture_date() -> Result<()> {
+        let f = setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        copy("data/exif.jpg", f.config.toml.input.join("a-old.jpg"))?;
+        copy("data/exif-later.jpg", f.config.toml.input.join("z-new.jpg"))?;
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        let new_index = html
+            .find("href=\"z-new.jpg\"")
+            .ok_or_else(|| anyhow!("missing newer image"))?;
+        let old_index = html
+            .find("href=\"a-old.jpg\"")
+            .ok_or_else(|| anyhow!("missing older image"))?;
+        assert!(new_index < old_index);
         Ok(())
     }
 
