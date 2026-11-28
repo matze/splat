@@ -176,6 +176,15 @@ a {
   }
 }
 
+/* Fill the row once cards wrap to one per line */
+@media (max-width: 60rem) {
+  .collection,
+  .photo {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .breadcrumbs a,
   .collection img,
