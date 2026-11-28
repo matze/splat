@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
+
+**2026-11-28**
 
 ### Added
 
@@ -21,6 +23,7 @@
 - Preserve photo aspect ratios in the gallery; collections remain cropped.
 - Use a normal-width body face for descriptions.
 - Escape template values and percent-encode URL paths.
+- Update dependencies.
 
 ### Fixed
 
