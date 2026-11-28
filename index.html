@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#27272a">
   <title>source</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap">
   <link rel="stylesheet" href="static/css/app.css">
   <link rel="stylesheet" href="static/css/photoswipe.css">
-  <style>
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed&display=swap');
-  </style>
   <script type="module">
     import PhotoSwipeLightbox from "static/js/photoswipe-lightbox.esm.min.js";
     import PhotoSwipe from "static/js/photoswipe.esm.min.js";
@@ -43,39 +44,30 @@
     lightbox.init();
   </script>
 </head>
-<body class="bg-zinc-800 text-white font-display">
-  <main class="container mx-auto px-4">
-    <!-- Navigation -->
-    <div class="flex flex-row space-x-3 font-bold uppercase text-3xl text-zinc-100 my-8">
-      
-      <div><a class="no-underline hover:underline underline-offset-4 decoration-2 transition-all" href=".">home</a></div>
-      
-      
-    </div>
+<body>
+  <main class="page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        
+        <li><a href="." aria-current="page">home</a></li>
+        
+      </ol>
+    </nav>
 
     
-    <!-- Display collections -->
-    <div class="flex flex-wrap gap-4">
+    <section class="collections" aria-label="Collections">
       
-      <div class="relative">
-        <a href="technology">
-        <div class="brightness-50 hover:brightness-100 transition-all">
-          <img class="rounded-lg" src="technology/thumbnails/puria-berenji-b8CR9Bv0jjc-unsplash.jpg" />
-        </div>
-        <div class="absolute bottom-0 inset-x-0 m-2 text-xl font-bold">technology</div>
-        </a>
-      </div>
+      <a class="collection" href="technology">
+        <img src="technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.jpg" alt="" loading="lazy" decoding="async">
+        <span class="collection__title">technology</span>
+      </a>
       
-      <div class="relative">
-        <a href="street photography">
-        <div class="brightness-50 hover:brightness-100 transition-all">
-          <img class="rounded-lg" src="street photography/thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.jpg" />
-        </div>
-        <div class="absolute bottom-0 inset-x-0 m-2 text-xl font-bold">street photography</div>
-        </a>
-      </div>
+      <a class="collection" href="street photography">
+        <img src="street photography/thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" alt="" loading="lazy" decoding="async">
+        <span class="collection__title">street photography</span>
+      </a>
       
-    </div>
+    </section>
     
 
     

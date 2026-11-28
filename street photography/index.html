@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#27272a">
   <title>street photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap">
   <link rel="stylesheet" href="../static/css/app.css">
   <link rel="stylesheet" href="../static/css/photoswipe.css">
-  <style>
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed&display=swap');
-  </style>
   <script type="module">
     import PhotoSwipeLightbox from "../static/js/photoswipe-lightbox.esm.min.js";
     import PhotoSwipe from "../static/js/photoswipe.esm.min.js";
@@ -43,54 +44,44 @@
     lightbox.init();
   </script>
 </head>
-<body class="bg-zinc-800 text-white font-display">
-  <main class="container mx-auto px-4">
-    <!-- Navigation -->
-    <div class="flex flex-row space-x-3 font-bold uppercase text-3xl text-zinc-100 my-8">
-      
-      <div><a class="no-underline hover:underline underline-offset-4 decoration-2 transition-all" href="./..">home</a></div>
-      <div>›</div>
-      
-      <div><a class="no-underline hover:underline underline-offset-4 decoration-2 transition-all" href=".">street photography</a></div>
-      
-      
-    </div>
+<body>
+  <main class="page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        
+        <li><a href="./..">home</a></li>
+        
+        <li><a href="." aria-current="page">street photography</a></li>
+        
+      </ol>
+    </nav>
 
     
 
     
-    <!-- Display photos -->
-    <div class="flex flex-wrap gap-4" id="gallery">
+    <section class="gallery" id="gallery" aria-label="Photos">
       
-      <div class="brightness-75 hover:brightness-100 transition-all">
-        <a href="alex-motoc-CX2gaaOKZVc-unsplash.jpg" data-pswp-width="2048" data-pswp-height="1365" target="_blank">
-          <img class="rounded-lg" src="thumbnails/alex-motoc-CX2gaaOKZVc-unsplash.jpg" />
-        </a>
-      </div>
+      <a class="photo" href="alex-motoc-CX2gaaOKZVc-unsplash.jpg" data-pswp-width="2048" data-pswp-height="1365" target="_blank" rel="noopener">
+        <img src="thumbnails/alex-motoc-CX2gaaOKZVc-unsplash.jpg" alt="alex-motoc-CX2gaaOKZVc-unsplash.jpg" loading="lazy" decoding="async">
+      </a>
       
-      <div class="brightness-75 hover:brightness-100 transition-all">
-        <a href="alexandra-fuller-skqYcBRGPWI-unsplash.jpg" data-pswp-width="1536" data-pswp-height="2048" target="_blank">
-          <img class="rounded-lg" src="thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.jpg" />
-        </a>
-      </div>
+      <a class="photo" href="alexandra-fuller-skqYcBRGPWI-unsplash.jpg" data-pswp-width="1536" data-pswp-height="2048" target="_blank" rel="noopener">
+        <img src="thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.jpg" alt="alexandra-fuller-skqYcBRGPWI-unsplash.jpg" loading="lazy" decoding="async">
+      </a>
       
-      <div class="brightness-75 hover:brightness-100 transition-all">
-        <a href="jared-murray-nuQH89C211c-unsplash.jpg" data-pswp-width="1638" data-pswp-height="2048" target="_blank">
-          <img class="rounded-lg" src="thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" />
-        </a>
-      </div>
+      <a class="photo" href="jared-murray-nuQH89C211c-unsplash.jpg" data-pswp-width="1638" data-pswp-height="2048" target="_blank" rel="noopener">
+        <img src="thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" alt="jared-murray-nuQH89C211c-unsplash.jpg" loading="lazy" decoding="async">
+      </a>
       
-      <div class="brightness-75 hover:brightness-100 transition-all">
-        <a href="nicolas-i-t-AtKoc6lu0-unsplash.jpg" data-pswp-width="1639" data-pswp-height="2048" target="_blank">
-          <img class="rounded-lg" src="thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg" />
-        </a>
-      </div>
+      <a class="photo" href="nicolas-i-t-AtKoc6lu0-unsplash.jpg" data-pswp-width="1639" data-pswp-height="2048" target="_blank" rel="noopener">
+        <img src="thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg" alt="nicolas-i-t-AtKoc6lu0-unsplash.jpg" loading="lazy" decoding="async">
+      </a>
       
-    </div>
+    </section>
     
 
     
-    <div class="text-xl my-16">
+    <div class="description">
     <p><strong>Street photography</strong> is photography conducted for art or inquiry that features
 unmediated chance encounters and random incidents within public places. It
 usually has the aim of capturing images at a decisive or poignant moment by

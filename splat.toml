@@ -3,9 +3,6 @@ output = "."
 
 [theme]
 path = "theme"
-process = [
-    { input = "theme/input.css", output = "static/css/app.css", command = "tailwindcss -m -i $< -o $@" }
-]
 
 [thumbnail]
 width = 450
