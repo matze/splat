@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- Load PhotoSwipe on root pages by using valid relative module specifiers.
 - `splat new` now writes the theme template, so the generated gallery is ready
   to build.
 

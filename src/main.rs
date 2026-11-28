@@ -1058,6 +1058,9 @@ mod tests {
         assert!(html.contains("barlow-semi-condensed-600.woff2"));
         assert!(!html.contains("fonts.googleapis.com"));
         assert!(!html.contains("fonts.gstatic.com"));
+        assert!(html.contains("from \"./"));
+        assert!(html.contains("/js/photoswipe-lightbox.esm.min.js\""));
+        assert!(html.contains("/js/photoswipe.esm.min.js\""));
 
         let child_html = std::fs::read_to_string(f.config.toml.output.join("child/index.html"))?;
         assert!(child_html.contains("<title>Child · My gallery</title>"));

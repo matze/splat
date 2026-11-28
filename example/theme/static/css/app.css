@@ -168,7 +168,7 @@ a {
   align-items: start;
 }
 
-@media (min-width: 60.0625rem) {
+@media (min-width: 48.0625rem) {
   .collections,
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
