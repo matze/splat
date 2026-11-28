@@ -13,9 +13,9 @@ pub struct Process<'a> {
 }
 
 fn open_image(source: &Path) -> Result<DynamicImage> {
-    Ok(ImageReader::open(source)?
+    ImageReader::open(source)?
         .decode()
-        .context(format!("{:?} does not seem to be a valid image", source))?)
+        .context(format!("{:?} does not seem to be a valid image", source))
 }
 
 fn save_image(image: &DynamicImage, dest: &Path) -> Result<()> {
