@@ -1,18 +1,42 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#27272a">
-  <title>street photography</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
+  
+  
+  <title>street photography · Splat photo gallery</title>
+  
+  <meta name="description" content="Street photography is photography conducted for art or inquiry that features
+unmediated chance encounters and random incidents within public places. It
+usually …">
+  <meta property="og:description" content="Street photography is photography conducted for art or inquiry that features
+unmediated chance encounters and random incidents within public places. It
+usually …">
+  <meta name="twitter:description" content="Street photography is photography conducted for art or inquiry that features
+unmediated chance encounters and random incidents within public places. It
+usually …">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="street photography · Splat photo gallery">
+  <meta name="twitter:title" content="street photography · Splat photo gallery">
+  
+  <link rel="canonical" href="https://matze.github.io/splat/street%20photography/">
+  <meta property="og:url" content="https://matze.github.io/splat/street%20photography/">
+  
+  
+  <meta property="og:image" content="https://matze.github.io/splat/street%20photography/thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg">
+  <meta name="twitter:image" content="https://matze.github.io/splat/street%20photography/thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../static/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../static/css/app.css">
   <link rel="stylesheet" href="../static/css/photoswipe.css">
   <script type="module">
-    import PhotoSwipeLightbox from "../static/js/photoswipe-lightbox.esm.min.js";
-    import PhotoSwipe from "../static/js/photoswipe.esm.min.js";
+    import PhotoSwipeLightbox from "./../static/js/photoswipe-lightbox.esm.min.js";
+    import PhotoSwipe from "./../static/js/photoswipe.esm.min.js";
 
     const lightbox = new PhotoSwipeLightbox({
       gallery: "#gallery",
@@ -30,6 +54,8 @@
         html: '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" class="pswp__icn"><path d="M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z" /></svg>',
 
         onInit: (el, pswp) => {
+          el.setAttribute('aria-label', 'Download image');
+          el.setAttribute('title', 'Download image');
           el.setAttribute('download', '');
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener');
@@ -39,6 +65,24 @@
           });
         }
       });
+
+      lightbox.pswp.ui.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+
+        onInit: (el, pswp) => {
+          const updateCaption = () => {
+            const caption = pswp.currSlide?.data?.element?.dataset.pswpCaption || '';
+            el.textContent = caption;
+            el.hidden = caption.length === 0;
+          };
+
+          pswp.on('change', updateCaption);
+          updateCaption();
+        }
+      });
     });
 
     lightbox.init();
@@ -46,6 +90,8 @@
 </head>
 <body>
   <main class="page">
+    <h1 class="visually-hidden">street photography</h1>
+
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         
@@ -61,20 +107,40 @@
     
     <section class="gallery" id="gallery" aria-label="Photos">
       
-      <a class="photo" href="alex-motoc-CX2gaaOKZVc-unsplash.jpg" data-pswp-width="2048" data-pswp-height="1365" target="_blank" rel="noopener">
-        <img src="thumbnails/alex-motoc-CX2gaaOKZVc-unsplash.jpg" alt="alex-motoc-CX2gaaOKZVc-unsplash.jpg" loading="lazy" decoding="async">
+      <a class="photo" href="nicolas-i-t-AtKoc6lu0-unsplash.jpg" data-pswp-width="1639" data-pswp-height="2048" data-pswp-caption="" target="_blank" rel="noopener">
+        <picture>
+          
+          <source type="image/avif" srcset="thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.avif 450w, thumbnails/900/nicolas-i-t-AtKoc6lu0-unsplash.avif 900w, thumbnails/1350/nicolas-i-t-AtKoc6lu0-unsplash.avif 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          
+          <img src="thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg" srcset="thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg 450w, thumbnails/900/nicolas-i-t-AtKoc6lu0-unsplash.jpg 900w, thumbnails/1350/nicolas-i-t-AtKoc6lu0-unsplash.jpg 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="Nicolas I T AtKoc6lu0 Unsplash" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
       </a>
       
-      <a class="photo" href="alexandra-fuller-skqYcBRGPWI-unsplash.jpg" data-pswp-width="1536" data-pswp-height="2048" target="_blank" rel="noopener">
-        <img src="thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.jpg" alt="alexandra-fuller-skqYcBRGPWI-unsplash.jpg" loading="lazy" decoding="async">
+      <a class="photo" href="jared-murray-nuQH89C211c-unsplash.jpg" data-pswp-width="1638" data-pswp-height="2048" data-pswp-caption="" target="_blank" rel="noopener">
+        <picture>
+          
+          <source type="image/avif" srcset="thumbnails/jared-murray-nuQH89C211c-unsplash.avif 450w, thumbnails/900/jared-murray-nuQH89C211c-unsplash.avif 900w, thumbnails/1350/jared-murray-nuQH89C211c-unsplash.avif 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          
+          <img src="thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" srcset="thumbnails/jared-murray-nuQH89C211c-unsplash.jpg 450w, thumbnails/900/jared-murray-nuQH89C211c-unsplash.jpg 900w, thumbnails/1350/jared-murray-nuQH89C211c-unsplash.jpg 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="Jared Murray NuQH89C211c Unsplash" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
       </a>
       
-      <a class="photo" href="jared-murray-nuQH89C211c-unsplash.jpg" data-pswp-width="1638" data-pswp-height="2048" target="_blank" rel="noopener">
-        <img src="thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" alt="jared-murray-nuQH89C211c-unsplash.jpg" loading="lazy" decoding="async">
+      <a class="photo" href="alex-motoc-CX2gaaOKZVc-unsplash.jpg" data-pswp-width="2048" data-pswp-height="1365" data-pswp-caption="" target="_blank" rel="noopener">
+        <picture>
+          
+          <source type="image/avif" srcset="thumbnails/alex-motoc-CX2gaaOKZVc-unsplash.avif 450w, thumbnails/900/alex-motoc-CX2gaaOKZVc-unsplash.avif 900w, thumbnails/1350/alex-motoc-CX2gaaOKZVc-unsplash.avif 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          
+          <img src="thumbnails/alex-motoc-CX2gaaOKZVc-unsplash.jpg" srcset="thumbnails/alex-motoc-CX2gaaOKZVc-unsplash.jpg 450w, thumbnails/900/alex-motoc-CX2gaaOKZVc-unsplash.jpg 900w, thumbnails/1350/alex-motoc-CX2gaaOKZVc-unsplash.jpg 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="Alex Motoc CX2gaaOKZVc Unsplash" loading="lazy" decoding="async">
+        </picture>
       </a>
       
-      <a class="photo" href="nicolas-i-t-AtKoc6lu0-unsplash.jpg" data-pswp-width="1639" data-pswp-height="2048" target="_blank" rel="noopener">
-        <img src="thumbnails/nicolas-i-t-AtKoc6lu0-unsplash.jpg" alt="nicolas-i-t-AtKoc6lu0-unsplash.jpg" loading="lazy" decoding="async">
+      <a class="photo" href="alexandra-fuller-skqYcBRGPWI-unsplash.jpg" data-pswp-width="1536" data-pswp-height="2048" data-pswp-caption="" target="_blank" rel="noopener">
+        <picture>
+          
+          <source type="image/avif" srcset="thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.avif 450w, thumbnails/900/alexandra-fuller-skqYcBRGPWI-unsplash.avif 900w, thumbnails/1350/alexandra-fuller-skqYcBRGPWI-unsplash.avif 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          
+          <img src="thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.jpg" srcset="thumbnails/alexandra-fuller-skqYcBRGPWI-unsplash.jpg 450w, thumbnails/900/alexandra-fuller-skqYcBRGPWI-unsplash.jpg 900w, thumbnails/1350/alexandra-fuller-skqYcBRGPWI-unsplash.jpg 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="Alexandra Fuller SkqYcBRGPWI Unsplash" loading="lazy" decoding="async">
+        </picture>
       </a>
       
     </section>

@@ -1,18 +1,38 @@
 <!doctype html>
-<html>
+<html lang="{{ site.lang }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#27272a">
-  <title>{{ collection.title }}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
-  <link rel="stylesheet" href="{{ theme_url }}/css/app.css">
-  <link rel="stylesheet" href="{{ theme_url }}/css/photoswipe.css">
+  {% set meta_description = collection.description | striptags | trim | truncate(length=160) %}
+  {% if not meta_description %}
+  {% set meta_description = site.description %}
+  {% endif %}
+  <title>{{ page_title }}</title>
+  {% if meta_description %}
+  <meta name="description" content="{{ meta_description }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta name="twitter:description" content="{{ meta_description }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta name="twitter:title" content="{{ page_title }}">
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical | safe }}">
+  <meta property="og:url" content="{{ canonical | safe }}">
+  {% endif %}
+  {% if social_image %}
+  <meta property="og:image" content="{{ social_image | safe }}">
+  <meta name="twitter:image" content="{{ social_image | safe }}">
+  {% endif %}
+  <meta name="twitter:card" content="{% if social_image %}summary_large_image{% else %}summary{% endif %}">
+  <link rel="icon" href="{{ theme_url | safe }}/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ theme_url | safe }}/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ theme_url | safe }}/css/app.css">
+  <link rel="stylesheet" href="{{ theme_url | safe }}/css/photoswipe.css">
   <script type="module">
-    import PhotoSwipeLightbox from "{{ theme_url }}/js/photoswipe-lightbox.esm.min.js";
-    import PhotoSwipe from "{{ theme_url }}/js/photoswipe.esm.min.js";
+    import PhotoSwipeLightbox from "./{{ theme_url | safe }}/js/photoswipe-lightbox.esm.min.js";
+    import PhotoSwipe from "./{{ theme_url | safe }}/js/photoswipe.esm.min.js";
 
     const lightbox = new PhotoSwipeLightbox({
       gallery: "#gallery",
@@ -30,6 +50,8 @@
         html: '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" class="pswp__icn"><path d="M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z" /></svg>',
 
         onInit: (el, pswp) => {
+          el.setAttribute('aria-label', 'Download image');
+          el.setAttribute('title', 'Download image');
           el.setAttribute('download', '');
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener');
@@ -39,6 +61,24 @@
           });
         }
       });
+
+      lightbox.pswp.ui.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+
+        onInit: (el, pswp) => {
+          const updateCaption = () => {
+            const caption = pswp.currSlide?.data?.element?.dataset.pswpCaption || '';
+            el.textContent = caption;
+            el.hidden = caption.length === 0;
+          };
+
+          pswp.on('change', updateCaption);
+          updateCaption();
+        }
+      });
     });
 
     lightbox.init();
@@ -46,10 +86,12 @@
 </head>
 <body>
   <main class="page">
+    <h1 class="visually-hidden">{{ collection.title }}</h1>
+
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         {% for breadcrumb in collection.breadcrumbs %}
-        <li><a href="{{ breadcrumb.path }}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.title }}</a></li>
+        <li><a href="{{ breadcrumb.path | safe }}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.title }}</a></li>
         {% endfor %}
       </ol>
     </nav>
@@ -57,8 +99,13 @@
     {% if collection.children %}
     <section class="collections" aria-label="Collections">
       {% for child in collection.children %}
-      <a class="collection" href="{{ child.path }}">
-        <img src="{{ child.thumbnail }}" alt="" loading="lazy" decoding="async">
+      <a class="collection" href="{{ child.path | safe }}">
+        <picture>
+          {% if child.avif_srcset %}
+          <source type="image/avif" srcset="{{ child.avif_srcset | safe }}" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          {% endif %}
+          <img src="{{ child.thumbnail | safe }}" srcset="{{ child.srcset | safe }}" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+        </picture>
         <span class="collection__title">{{ child.title }}</span>
       </a>
       {% endfor %}
@@ -68,8 +115,13 @@
     {% if collection.images %}
     <section class="gallery" id="gallery" aria-label="Photos">
       {% for image in collection.images %}
-      <a class="photo" href="{{ image.path }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" target="_blank" rel="noopener">
-        <img src="{{ image.thumbnail }}" alt="{{ image.path }}" loading="lazy" decoding="async">
+      <a class="photo" href="{{ image.path | safe }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" data-pswp-caption="{{ image.caption }}" target="_blank" rel="noopener">
+        <picture>
+          {% if image.avif_srcset %}
+          <source type="image/avif" srcset="{{ image.avif_srcset | safe }}" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          {% endif %}
+          <img src="{{ image.thumbnail | safe }}" srcset="{{ image.srcset | safe }}" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="{{ image.alt }}" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+        </picture>
       </a>
       {% endfor %}
     </section>
@@ -77,7 +129,7 @@
 
     {% if collection.description %}
     <div class="description">
-    {{ collection.description }}
+    {{ collection.description | safe }}
     </div>
     {% endif %}
   </main>

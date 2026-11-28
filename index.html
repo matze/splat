@@ -1,18 +1,38 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#27272a">
-  <title>source</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
+  
+  
+  
+  
+  <title>Splat photo gallery</title>
+  
+  <meta name="description" content="A demo photo gallery generated with splat.">
+  <meta property="og:description" content="A demo photo gallery generated with splat.">
+  <meta name="twitter:description" content="A demo photo gallery generated with splat.">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Splat photo gallery">
+  <meta name="twitter:title" content="Splat photo gallery">
+  
+  <link rel="canonical" href="https://matze.github.io/splat/">
+  <meta property="og:url" content="https://matze.github.io/splat/">
+  
+  
+  <meta property="og:image" content="https://matze.github.io/splat/technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.jpg">
+  <meta name="twitter:image" content="https://matze.github.io/splat/technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.jpg">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="static/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/app.css">
   <link rel="stylesheet" href="static/css/photoswipe.css">
   <script type="module">
-    import PhotoSwipeLightbox from "static/js/photoswipe-lightbox.esm.min.js";
-    import PhotoSwipe from "static/js/photoswipe.esm.min.js";
+    import PhotoSwipeLightbox from "./static/js/photoswipe-lightbox.esm.min.js";
+    import PhotoSwipe from "./static/js/photoswipe.esm.min.js";
 
     const lightbox = new PhotoSwipeLightbox({
       gallery: "#gallery",
@@ -30,6 +50,8 @@
         html: '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" class="pswp__icn"><path d="M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z" /></svg>',
 
         onInit: (el, pswp) => {
+          el.setAttribute('aria-label', 'Download image');
+          el.setAttribute('title', 'Download image');
           el.setAttribute('download', '');
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener');
@@ -39,6 +61,24 @@
           });
         }
       });
+
+      lightbox.pswp.ui.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+
+        onInit: (el, pswp) => {
+          const updateCaption = () => {
+            const caption = pswp.currSlide?.data?.element?.dataset.pswpCaption || '';
+            el.textContent = caption;
+            el.hidden = caption.length === 0;
+          };
+
+          pswp.on('change', updateCaption);
+          updateCaption();
+        }
+      });
     });
 
     lightbox.init();
@@ -46,6 +86,8 @@
 </head>
 <body>
   <main class="page">
+    <h1 class="visually-hidden">source</h1>
+
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         
@@ -58,12 +100,22 @@
     <section class="collections" aria-label="Collections">
       
       <a class="collection" href="technology">
-        <img src="technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.jpg" alt="" loading="lazy" decoding="async">
+        <picture>
+          
+          <source type="image/avif" srcset="technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.avif 450w, technology/thumbnails/900/gidon-wessner-4CI4ETFEY2M-unsplash.avif 900w, technology/thumbnails/1350/gidon-wessner-4CI4ETFEY2M-unsplash.avif 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          
+          <img src="technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.jpg" srcset="technology/thumbnails/gidon-wessner-4CI4ETFEY2M-unsplash.jpg 450w, technology/thumbnails/900/gidon-wessner-4CI4ETFEY2M-unsplash.jpg 900w, technology/thumbnails/1350/gidon-wessner-4CI4ETFEY2M-unsplash.jpg 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
         <span class="collection__title">technology</span>
       </a>
       
-      <a class="collection" href="street photography">
-        <img src="street photography/thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" alt="" loading="lazy" decoding="async">
+      <a class="collection" href="street%20photography">
+        <picture>
+          
+          <source type="image/avif" srcset="street%20photography/thumbnails/jared-murray-nuQH89C211c-unsplash.avif 450w, street%20photography/thumbnails/900/jared-murray-nuQH89C211c-unsplash.avif 900w, street%20photography/thumbnails/1350/jared-murray-nuQH89C211c-unsplash.avif 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">
+          
+          <img src="street%20photography/thumbnails/jared-murray-nuQH89C211c-unsplash.jpg" srcset="street%20photography/thumbnails/jared-murray-nuQH89C211c-unsplash.jpg 450w, street%20photography/thumbnails/900/jared-murray-nuQH89C211c-unsplash.jpg 900w, street%20photography/thumbnails/1350/jared-murray-nuQH89C211c-unsplash.jpg 1350w" sizes="(max-width: 48rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)" alt="" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
         <span class="collection__title">street photography</span>
       </a>
       

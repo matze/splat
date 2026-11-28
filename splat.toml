@@ -7,3 +7,11 @@ path = "theme"
 [thumbnail]
 width = 450
 height = 300
+widths = [450, 900, 1350]
+avif = true
+
+[site]
+title = "Splat photo gallery"
+description = "A demo photo gallery generated with splat."
+url = "https://matze.github.io/splat"
+lang = "en"
