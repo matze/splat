@@ -9,9 +9,10 @@ use metadata::Metadata;
 use process::{copy_recursively, is_older, process, Process};
 use rayon::prelude::*;
 use serde::Serialize;
+use std::fmt::Write as FmtWrite;
 use std::fs::{create_dir_all, read_dir, write};
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::sync::mpsc;
 use std::thread;
 
@@ -53,11 +54,11 @@ struct Collection {
 
 /// A fullsize image, its thumbnail and its image dimensions as used in the HTML templates.
 #[derive(Clone, Serialize)]
-struct Image<'a> {
-    /// Path to the image.
-    path: &'a str,
-    /// Path to the thumbnail.
-    thumbnail: PathBuf,
+struct Image {
+    /// URL-encoded path to the image.
+    path: String,
+    /// URL-encoded path to the thumbnail.
+    thumbnail: String,
     /// Width of the image.
     width: u32,
     /// Height of the image.
@@ -67,10 +68,10 @@ struct Image<'a> {
 /// Individual subcollection.
 #[derive(Clone, Serialize)]
 struct Child<'a> {
-    /// Path to the collection.
+    /// URL-encoded path to the collection.
     path: String,
-    /// Collection thumbnail.
-    thumbnail: PathBuf,
+    /// URL-encoded collection thumbnail.
+    thumbnail: String,
     /// Title of the collection.
     title: &'a str,
 }
@@ -94,7 +95,33 @@ struct Output<'a> {
     /// Subcollections.
     children: Vec<Child<'a>>,
     /// Images part of this collection.
-    images: Vec<Image<'a>>,
+    images: Vec<Image>,
+}
+
+fn encode_path_segment(segment: &str) -> String {
+    let mut encoded = String::with_capacity(segment.len());
+
+    for byte in segment.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
+            encoded.push(byte as char);
+        } else {
+            write!(&mut encoded, "%{byte:02X}").expect("writing to a String cannot fail");
+        }
+    }
+
+    encoded
+}
+
+fn encode_path(path: &Path) -> String {
+    path.components()
+        .filter_map(|component| match component {
+            Component::Normal(segment) => Some(encode_path_segment(&segment.to_string_lossy())),
+            Component::CurDir => Some(String::from(".")),
+            Component::ParentDir => Some(String::from("..")),
+            Component::RootDir | Component::Prefix(_) => None,
+        })
+        .collect::<Vec<_>>()
+        .join("/")
 }
 
 /// Compute breadcrumb links from a list of strings.
@@ -107,7 +134,7 @@ fn breadcrumbs_to_links(breadcrumbs: &[String]) -> Vec<Link<'_>> {
         .map(|breadcrumb| {
             let link = Link {
                 title: breadcrumb,
-                path: path.clone(),
+                path: encode_path(Path::new(&path)),
             };
             path = format!("{}/..", path);
             link
@@ -128,8 +155,8 @@ fn output_path_to_root(output: &Path) -> PathBuf {
     path
 }
 
-impl<'a> Image<'a> {
-    fn new(item: &'a Item) -> Result<Self> {
+impl Image {
+    fn new(item: &Item) -> Result<Self> {
         let (width, height) = image::image_dimensions(&item.to)?;
 
         let path = item
@@ -146,8 +173,8 @@ impl<'a> Image<'a> {
         );
 
         Ok(Self {
-            thumbnail,
-            path,
+            thumbnail: encode_path(&thumbnail),
+            path: encode_path_segment(path),
             width,
             height,
         })
@@ -211,8 +238,8 @@ impl<'a> Child<'a> {
             .to_string();
 
         Ok(Self {
-            thumbnail,
-            path: subdir,
+            thumbnail: encode_path(&thumbnail),
+            path: encode_path_segment(&subdir),
             title: &collection.metadata.title,
         })
     }
@@ -516,6 +543,10 @@ mod tests {
     }
 
     fn setup(resize: Option<(u32, u32)>) -> Result<Fixture> {
+        setup_with_template(resize, "")
+    }
+
+    fn setup_with_template(resize: Option<(u32, u32)>, template: &str) -> Result<Fixture> {
         let dir = tempdir()?;
         let input = dir.path().join("input");
         let output = dir.path().join("output");
@@ -525,7 +556,7 @@ mod tests {
         create_dir_all(&input)?;
         create_dir_all(&output)?;
         create_dir_all(&template_dir)?;
-        File::create(template_dir.join("index.html"))?;
+        write(template_dir.join("index.html"), template)?;
 
         let config = config::Toml {
             input,
@@ -714,6 +745,27 @@ mod tests {
         let thumb_dims = image::image_dimensions(thumb_name)?;
         assert_eq!(thumb_dims, (300, 200));
 
+        Ok(())
+    }
+
+    #[test]
+    fn escapes_html_and_encodes_urls() -> Result<()> {
+        let f = setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        let filename = "test & 'quoted' #1%.jpg";
+
+        copy("data/test.jpg", f.config.toml.input.join(filename))?;
+        write(
+            f.config.toml.input.join("index.md"),
+            "Title: Photos & <stuff>\n\nDescription with *markdown*.",
+        )?;
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert!(html.contains("<title>Photos &amp; &lt;stuff&gt;</title>"));
+        assert!(html.contains("href=\"test%20%26%20%27quoted%27%20%231%25.jpg\""));
+        assert!(html.contains("src=\"thumbnails/test%20%26%20%27quoted%27%20%231%25.jpg\""));
+        assert!(html.contains("<em>markdown</em>"));
         Ok(())
     }
 

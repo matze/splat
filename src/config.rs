@@ -72,7 +72,7 @@ impl TryFrom<Toml> for Config {
         let mut templates = tera::Tera::new(&theme_path.join("*.html").to_string_lossy())
             .context(format!("Could not load templates from {:?}", theme_path))?;
 
-        templates.autoescape_on(vec![]);
+        templates.autoescape_on(vec![".html"]);
 
         let static_path = toml.theme.path.join("static");
         let static_path = static_path.exists().then_some(static_path);
