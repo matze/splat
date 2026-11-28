@@ -77,12 +77,32 @@ pub struct Theme {
 }
 
 #[derive(Serialize, Deserialize)]
+pub struct Site {
+    #[serde(default = "default_lang")]
+    pub lang: String,
+}
+
+fn default_lang() -> String {
+    String::from("en")
+}
+
+impl Default for Site {
+    fn default() -> Self {
+        Self {
+            lang: default_lang(),
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize)]
 pub struct Toml {
     pub input: PathBuf,
     pub output: PathBuf,
     pub theme: Theme,
     pub thumbnail: Thumbnail,
     pub resize: Option<Resize>,
+    #[serde(default)]
+    pub site: Site,
 }
 
 pub struct Config {

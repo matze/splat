@@ -540,6 +540,7 @@ fn write_html(
             images,
         },
     );
+    context.insert("site", &config.toml.site);
 
     let static_path = output_path_to_root(output).join("static");
     context.insert("theme_url", &static_path);
@@ -667,6 +668,7 @@ mod tests {
                     height: r.1,
                 })
             }),
+            site: config::Site::default(),
         };
 
         Ok(Fixture {
@@ -858,6 +860,25 @@ mod tests {
         assert!(html.contains("href=\"test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("src=\"thumbnails/test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("<em>markdown</em>"));
+        Ok(())
+    }
+
+    #[test]
+    fn declares_language_and_heading() -> Result<()> {
+        let mut f =
+            setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        f.config.toml.site.lang = String::from("de");
+        copy("data/test.jpg", f.config.toml.input.join("test.jpg"))?;
+        write(
+            f.config.toml.input.join("index.md"),
+            "Title: Accessible gallery",
+        )?;
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert!(html.contains("<html lang=\"de\">"));
+        assert!(html.contains("<h1 class=\"visually-hidden\">Accessible gallery</h1>"));
         Ok(())
     }
 

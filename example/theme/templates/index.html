@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="{{ site.lang }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,6 +46,8 @@
 </head>
 <body>
   <main class="page">
+    <h1 class="visually-hidden">{{ collection.title }}</h1>
+
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         {% for breadcrumb in collection.breadcrumbs %}
