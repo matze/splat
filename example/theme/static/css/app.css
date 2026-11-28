@@ -9,6 +9,7 @@
   --gap: clamp(0.75rem, 2vw, 1rem);
   --content-width: 80rem;
   --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 *,
@@ -221,6 +222,7 @@ a {
 .description {
   max-width: 65ch;
   margin-block: 4rem;
+  font-family: var(--font-body);
   font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
   line-height: 1.6;
 }
