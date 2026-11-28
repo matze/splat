@@ -2,9 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- Responsive thumbnail variants via `[thumbnail] widths`, with optional AVIF
+  output and JPEG fallbacks.
+- Optional `[site]` metadata for title, description, language, canonical URLs,
+  and Open Graph previews.
+- EXIF captions, image alt text, and newest-first capture-date ordering.
+- Self-hosted display font, favicon, and reduced external dependencies.
+- Page headings, document language, and accessible lightbox controls.
+
 ### Changed
 
 - Replace the Tailwind CSS based example theme with dependency-free custom CSS.
+- Keep gallery thumbnails bright on touch devices and dim them only on
+  hover-capable pointers.
+- Fill wide screens with a two-column grid instead of fixed-width cards.
+- Preserve photo aspect ratios in the gallery; collections remain cropped.
+- Use a normal-width body face for descriptions.
+- Escape template values and percent-encode URL paths.
 
 ### Fixed
 
