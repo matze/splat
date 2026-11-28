@@ -137,14 +137,6 @@ a {
     transform 350ms ease;
 }
 
-.collection img {
-  filter: brightness(0.5);
-}
-
-.photo img {
-  filter: brightness(0.75);
-}
-
 .collection::after {
   content: "";
   position: absolute;
@@ -168,9 +160,19 @@ a {
   white-space: nowrap;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+  .collection img {
+    filter: brightness(0.5);
+  }
+
+  .photo img {
+    filter: brightness(0.75);
+  }
+
   .collection:hover img,
-  .photo:hover img {
+  .photo:hover img,
+  .collection:focus-visible img,
+  .photo:focus-visible img {
     filter: brightness(1);
     transform: scale(1.015);
   }
