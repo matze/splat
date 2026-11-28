@@ -5,13 +5,14 @@ mod process;
 use anyhow::{anyhow, Result};
 use clap::Parser;
 use config::Config;
+use exif::{In, Reader, Tag};
 use metadata::Metadata;
 use process::{copy_recursively, is_older, process, Process};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::fmt::Write as FmtWrite;
-use std::fs::{create_dir_all, read_dir, write};
-use std::io::{self, Write};
+use std::fs::{create_dir_all, read_dir, write, File};
+use std::io::{self, BufReader, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::mpsc;
 use std::thread;
@@ -57,6 +58,8 @@ struct Collection {
 struct Image {
     /// URL-encoded path to the image.
     path: String,
+    /// Accessible image description.
+    alt: String,
     /// URL-encoded path to the thumbnail.
     thumbnail: String,
     /// Responsive thumbnail candidates.
@@ -130,6 +133,49 @@ fn encode_path(path: &Path) -> String {
         })
         .collect::<Vec<_>>()
         .join("/")
+}
+
+fn read_image_description(path: &Path) -> Option<String> {
+    let file = File::open(path).ok()?;
+    let exif = Reader::new()
+        .read_from_container(&mut BufReader::new(file))
+        .ok()?;
+
+    exif.get_field(Tag::ImageDescription, In::PRIMARY)
+        .map(|field| field.display_value().with_unit(&exif).to_string())
+        .map(|description| description.trim().trim_matches('"').trim().to_owned())
+        .filter(|description| !description.is_empty())
+}
+
+fn humanize_filename(filename: &str) -> String {
+    let stem = Path::new(filename)
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or(filename);
+
+    let mut humanized = String::with_capacity(stem.len());
+    let mut capitalize = true;
+
+    for character in stem.chars() {
+        if matches!(character, '-' | '_') {
+            if !humanized.ends_with(' ') {
+                humanized.push(' ');
+            }
+            capitalize = true;
+        } else if capitalize {
+            humanized.extend(character.to_uppercase());
+            capitalize = false;
+        } else {
+            humanized.push(character);
+        }
+    }
+
+    let humanized = humanized.trim();
+    if humanized.is_empty() {
+        String::from("Photo")
+    } else {
+        humanized.to_owned()
+    }
 }
 
 fn thumbnail_srcset_with_format(base: &Path, config: &Config, avif: bool) -> String {
@@ -221,12 +267,14 @@ impl Image {
                 .file_name()
                 .ok_or_else(|| anyhow!("{:?} has no file name", item.thumbnail))?,
         );
+        let alt = read_image_description(&item.from).unwrap_or_else(|| humanize_filename(path));
 
         Ok(Self {
             srcset: thumbnail_srcset(&thumbnail, config),
             avif_srcset: thumbnail_avif_srcset(&thumbnail, config),
             thumbnail: encode_path(&thumbnail),
             path: encode_path_segment(path),
+            alt,
             width,
             height,
         })
@@ -861,6 +909,27 @@ mod tests {
         assert!(html.contains("src=\"thumbnails/test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("<em>markdown</em>"));
         Ok(())
+    }
+
+    #[test]
+    fn uses_humanized_image_alt() -> Result<()> {
+        let f = setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        copy(
+            "data/test.jpg",
+            f.config.toml.input.join("sunny-beach_01.jpg"),
+        )?;
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert!(html.contains("alt=\"Sunny Beach 01\""));
+        assert!(!html.contains("alt=\"sunny-beach_01.jpg\""));
+        Ok(())
+    }
+
+    #[test]
+    fn humanizes_filenames() {
+        assert_eq!(humanize_filename("sunny-beach_01.jpg"), "Sunny Beach 01");
     }
 
     #[test]

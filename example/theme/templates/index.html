@@ -80,7 +80,7 @@
           {% if image.avif_srcset %}
           <source type="image/avif" srcset="{{ image.avif_srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem">
           {% endif %}
-          <img src="{{ image.thumbnail | safe }}" srcset="{{ image.srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem" alt="{{ image.path }}" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
+          <img src="{{ image.thumbnail | safe }}" srcset="{{ image.srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), 28rem" alt="{{ image.alt }}" loading="{% if loop.index <= 2 %}eager{% else %}lazy{% endif %}"{% if loop.index <= 2 %} fetchpriority="high"{% endif %} decoding="async">
         </picture>
       </a>
       {% endfor %}
