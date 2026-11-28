@@ -27,9 +27,7 @@
   {% endif %}
   <meta name="twitter:card" content="{% if social_image %}summary_large_image{% else %}summary{% endif %}">
   <link rel="icon" href="{{ theme_url | safe }}/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
+  <link rel="preload" href="{{ theme_url | safe }}/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ theme_url | safe }}/css/app.css">
   <link rel="stylesheet" href="{{ theme_url | safe }}/css/photoswipe.css">
   <script type="module">

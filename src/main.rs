@@ -647,7 +647,12 @@ fn run_build() -> Result<()> {
 
 /// Write out configuration and default theme.
 fn run_new() -> Result<()> {
-    let paths = ["theme/static/css", "theme/static/js", "theme/templates"];
+    let paths = [
+        "theme/static/css",
+        "theme/static/fonts",
+        "theme/static/js",
+        "theme/templates",
+    ];
 
     for path in paths {
         let path = PathBuf::from(path);
@@ -672,6 +677,21 @@ fn run_new() -> Result<()> {
     write(
         "theme/static/favicon.svg",
         include_str!("../example/theme/static/favicon.svg"),
+    )?;
+
+    write(
+        "theme/static/fonts/barlow-semi-condensed-400.woff2",
+        include_bytes!("../example/theme/static/fonts/barlow-semi-condensed-400.woff2"),
+    )?;
+
+    write(
+        "theme/static/fonts/barlow-semi-condensed-600.woff2",
+        include_bytes!("../example/theme/static/fonts/barlow-semi-condensed-600.woff2"),
+    )?;
+
+    write(
+        "theme/static/fonts/OFL.txt",
+        include_str!("../example/theme/static/fonts/OFL.txt"),
     )?;
 
     write(
@@ -985,6 +1005,9 @@ mod tests {
             .contains("property=\"og:image\" content=\"https://example.com/thumbnails/test.jpg\""));
         assert!(html.contains("name=\"twitter:card\" content=\"summary_large_image\""));
         assert!(html.contains("favicon.svg"));
+        assert!(html.contains("barlow-semi-condensed-600.woff2"));
+        assert!(!html.contains("fonts.googleapis.com"));
+        assert!(!html.contains("fonts.gstatic.com"));
 
         let child_html = std::fs::read_to_string(f.config.toml.output.join("child/index.html"))?;
         assert!(child_html.contains("<title>Child · My gallery</title>"));
