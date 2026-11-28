@@ -87,6 +87,25 @@ a {
   outline-offset: 2px;
 }
 
+.pswp__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 3rem 1rem 1rem;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pswp__caption[hidden] {
+  display: none;
+}
+
 .page {
   width: min(100% - 2rem, var(--content-width));
   margin-inline: auto;

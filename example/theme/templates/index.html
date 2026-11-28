@@ -61,6 +61,24 @@
           });
         }
       });
+
+      lightbox.pswp.ui.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+
+        onInit: (el, pswp) => {
+          const updateCaption = () => {
+            const caption = pswp.currSlide?.data?.element?.dataset.pswpCaption || '';
+            el.textContent = caption;
+            el.hidden = caption.length === 0;
+          };
+
+          pswp.on('change', updateCaption);
+          updateCaption();
+        }
+      });
     });
 
     lightbox.init();
@@ -97,7 +115,7 @@
     {% if collection.images %}
     <section class="gallery" id="gallery" aria-label="Photos">
       {% for image in collection.images %}
-      <a class="photo" href="{{ image.path | safe }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" target="_blank" rel="noopener">
+      <a class="photo" href="{{ image.path | safe }}" data-pswp-width="{{ image.width }}" data-pswp-height="{{ image.height }}" data-pswp-caption="{{ image.caption }}" target="_blank" rel="noopener">
         <picture>
           {% if image.avif_srcset %}
           <source type="image/avif" srcset="{{ image.avif_srcset | safe }}" sizes="(max-width: 60rem) calc(100vw - 2rem), calc((min(100vw - 2rem, 80rem) - 1rem) / 2)">

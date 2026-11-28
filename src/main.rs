@@ -5,7 +5,7 @@ mod process;
 use anyhow::{anyhow, Result};
 use clap::Parser;
 use config::Config;
-use exif::{In, Reader, Tag};
+use exif::{Reader, Tag};
 use metadata::Metadata;
 use process::{copy_recursively, is_older, process, Process};
 use rayon::prelude::*;
@@ -60,6 +60,10 @@ struct Image {
     path: String,
     /// Accessible image description.
     alt: String,
+    /// Caption shown in the lightbox.
+    caption: String,
+    /// Capture date from EXIF metadata.
+    date: Option<String>,
     /// URL-encoded path to the thumbnail.
     thumbnail: String,
     /// Responsive thumbnail candidates.
@@ -135,16 +139,39 @@ fn encode_path(path: &Path) -> String {
         .join("/")
 }
 
-fn read_image_description(path: &Path) -> Option<String> {
-    let file = File::open(path).ok()?;
-    let exif = Reader::new()
-        .read_from_container(&mut BufReader::new(file))
-        .ok()?;
+#[derive(Default)]
+struct ImageMetadata {
+    description: Option<String>,
+    date: Option<String>,
+}
 
-    exif.get_field(Tag::ImageDescription, In::PRIMARY)
+fn read_image_metadata(path: &Path) -> ImageMetadata {
+    let Ok(file) = File::open(path) else {
+        return ImageMetadata::default();
+    };
+    let Ok(exif) = Reader::new().read_from_container(&mut BufReader::new(file)) else {
+        return ImageMetadata::default();
+    };
+
+    let description = exif
+        .fields()
+        .find(|field| field.tag == Tag::ImageDescription)
         .map(|field| field.display_value().with_unit(&exif).to_string())
         .map(|description| description.trim().trim_matches('"').trim().to_owned())
-        .filter(|description| !description.is_empty())
+        .filter(|description| !description.is_empty());
+
+    let date = exif
+        .fields()
+        .find(|field| field.tag.number() == Tag::DateTimeOriginal.number())
+        .or_else(|| {
+            exif.fields()
+                .find(|field| field.tag.number() == Tag::DateTime.number())
+        })
+        .map(|field| field.display_value().with_unit(&exif).to_string())
+        .map(|date| date.trim().trim_matches('"').trim().to_owned())
+        .filter(|date| !date.is_empty() && date != "unknown");
+
+    ImageMetadata { description, date }
 }
 
 fn humanize_filename(filename: &str) -> String {
@@ -282,7 +309,11 @@ impl Image {
                 .file_name()
                 .ok_or_else(|| anyhow!("{:?} has no file name", item.thumbnail))?,
         );
-        let alt = read_image_description(&item.from).unwrap_or_else(|| humanize_filename(path));
+        let metadata = read_image_metadata(&item.from);
+        let alt = metadata
+            .description
+            .clone()
+            .unwrap_or_else(|| humanize_filename(path));
 
         Ok(Self {
             srcset: thumbnail_srcset(&thumbnail, config),
@@ -290,6 +321,8 @@ impl Image {
             thumbnail: encode_path(&thumbnail),
             path: encode_path_segment(path),
             alt,
+            caption: metadata.description.unwrap_or_default(),
+            date: metadata.date,
             width,
             height,
         })
@@ -1029,6 +1062,26 @@ mod tests {
         assert!(child_html.contains(
             "property=\"og:image\" content=\"https://example.com/child/thumbnails/child.jpg\""
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn reads_exif_description_and_date() {
+        let metadata = read_image_metadata(Path::new("data/exif.jpg"));
+        assert_eq!(metadata.description.as_deref(), Some("A test caption"));
+        assert_eq!(metadata.date.as_deref(), Some("2024:01:02 03:04:05"));
+    }
+
+    #[test]
+    fn uses_exif_caption_and_alt() -> Result<()> {
+        let f = setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        copy("data/exif.jpg", f.config.toml.input.join("photo.jpg"))?;
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert!(html.contains("alt=\"A test caption\""));
+        assert!(html.contains("data-pswp-caption=\"A test caption\""));
         Ok(())
     }
 
