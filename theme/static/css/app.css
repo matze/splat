@@ -62,10 +62,9 @@ a {
 /* Breadcrumbs */
 .breadcrumbs {
   margin-block: 2rem;
-  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem);
+  font-size: clamp(1.5rem, 1.1rem + 1.3vw, 1.875rem);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
