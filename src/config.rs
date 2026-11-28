@@ -80,6 +80,12 @@ pub struct Theme {
 pub struct Site {
     #[serde(default = "default_lang")]
     pub lang: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub url: String,
 }
 
 fn default_lang() -> String {
@@ -90,6 +96,9 @@ impl Default for Site {
     fn default() -> Self {
         Self {
             lang: default_lang(),
+            title: String::new(),
+            description: String::new(),
+            url: String::new(),
         }
     }
 }

@@ -4,7 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#27272a">
-  <title>{{ collection.title }}</title>
+  {% set meta_description = collection.description | striptags | trim | truncate(length=160) %}
+  {% if not meta_description %}
+  {% set meta_description = site.description %}
+  {% endif %}
+  <title>{{ page_title }}</title>
+  {% if meta_description %}
+  <meta name="description" content="{{ meta_description }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta name="twitter:description" content="{{ meta_description }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta name="twitter:title" content="{{ page_title }}">
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical | safe }}">
+  <meta property="og:url" content="{{ canonical | safe }}">
+  {% endif %}
+  {% if social_image %}
+  <meta property="og:image" content="{{ social_image | safe }}">
+  <meta name="twitter:image" content="{{ social_image | safe }}">
+  {% endif %}
+  <meta name="twitter:card" content="{% if social_image %}summary_large_image{% else %}summary{% endif %}">
+  <link rel="icon" href="{{ theme_url | safe }}/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">

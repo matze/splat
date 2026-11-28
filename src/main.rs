@@ -241,6 +241,21 @@ fn breadcrumbs_to_links(breadcrumbs: &[String]) -> Vec<Link<'_>> {
     links
 }
 
+fn canonical_url(site_url: &str, path: &Path) -> Option<String> {
+    if site_url.is_empty() {
+        return None;
+    }
+
+    let base = site_url.trim_end_matches('/');
+    let path = encode_path(path);
+
+    Some(if path.is_empty() {
+        format!("{base}/")
+    } else {
+        format!("{base}/{path}/")
+    })
+}
+
 fn output_path_to_root(output: &Path) -> PathBuf {
     let mut path = PathBuf::new();
 
@@ -575,6 +590,28 @@ fn write_html(
 
     children.sort_by(|a, b| b.title.cmp(a.title));
 
+    let site = &config.toml.site;
+    let is_root = breadcrumbs.len() == 1;
+    let page_title = if site.title.is_empty() {
+        collection.metadata.title.clone()
+    } else if is_root {
+        site.title.clone()
+    } else {
+        format!("{} · {}", collection.metadata.title, site.title)
+    };
+
+    let relative_path = output
+        .strip_prefix(&config.toml.output)
+        .unwrap_or_else(|_| Path::new(""));
+    let canonical = canonical_url(&site.url, relative_path);
+    let social_path = images
+        .first()
+        .map(|image| image.thumbnail.clone())
+        .or_else(|| children.first().map(|child| child.thumbnail.clone()));
+    let social_image = canonical
+        .as_ref()
+        .and_then(|canonical| social_path.map(|path| format!("{canonical}{path}")));
+
     let mut context = tera::Context::new();
     let breadcrumbs = breadcrumbs_to_links(breadcrumbs);
 
@@ -588,7 +625,10 @@ fn write_html(
             images,
         },
     );
-    context.insert("site", &config.toml.site);
+    context.insert("site", site);
+    context.insert("page_title", &page_title);
+    context.insert("canonical", &canonical);
+    context.insert("social_image", &social_image);
 
     let static_path = output_path_to_root(output).join("static");
     context.insert("theme_url", &static_path);
@@ -627,6 +667,11 @@ fn run_new() -> Result<()> {
     write(
         "theme/static/css/app.css",
         include_str!("../example/theme/static/css/app.css"),
+    )?;
+
+    write(
+        "theme/static/favicon.svg",
+        include_str!("../example/theme/static/favicon.svg"),
     )?;
 
     write(
@@ -908,6 +953,46 @@ mod tests {
         assert!(html.contains("href=\"test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("src=\"thumbnails/test%20%26%20%27quoted%27%20%231%25.jpg\""));
         assert!(html.contains("<em>markdown</em>"));
+        Ok(())
+    }
+
+    #[test]
+    fn writes_site_metadata() -> Result<()> {
+        let mut f =
+            setup_with_template(None, include_str!("../example/theme/templates/index.html"))?;
+        f.config.toml.site.title = String::from("My gallery");
+        f.config.toml.site.description = String::from("Fallback description");
+        f.config.toml.site.url = String::from("https://example.com");
+
+        copy("data/test.jpg", f.config.toml.input.join("test.jpg"))?;
+        write(
+            f.config.toml.input.join("index.md"),
+            "Title: Home\n\nWelcome to the gallery.",
+        )?;
+
+        let child = f.config.toml.input.join("child");
+        create_dir(&child)?;
+        copy("data/test.jpg", child.join("child.jpg"))?;
+        write(child.join("index.md"), "Title: Child")?;
+
+        build(&f.config)?;
+
+        let html = std::fs::read_to_string(f.config.toml.output.join("index.html"))?;
+        assert!(html.contains("<title>My gallery</title>"));
+        assert!(html.contains("name=\"description\" content=\"Welcome to the gallery.\""));
+        assert!(html.contains("rel=\"canonical\" href=\"https://example.com/\""));
+        assert!(html
+            .contains("property=\"og:image\" content=\"https://example.com/thumbnails/test.jpg\""));
+        assert!(html.contains("name=\"twitter:card\" content=\"summary_large_image\""));
+        assert!(html.contains("favicon.svg"));
+
+        let child_html = std::fs::read_to_string(f.config.toml.output.join("child/index.html"))?;
+        assert!(child_html.contains("<title>Child · My gallery</title>"));
+        assert!(child_html.contains("name=\"description\" content=\"Fallback description\""));
+        assert!(child_html.contains("rel=\"canonical\" href=\"https://example.com/child/\""));
+        assert!(child_html.contains(
+            "property=\"og:image\" content=\"https://example.com/child/thumbnails/child.jpg\""
+        ));
         Ok(())
     }
 
